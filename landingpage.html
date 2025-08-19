@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashionista</title>
+    <link href="output.css" rel="stylesheet">
+    <script>
+        function showLoginNotification() {
+            alert("Silakan login terlebih dahulu untuk melanjutkan ke checkout.");
+            window.location.href = "login.html";
+        }
+
+        function addToCart(productId, title, price, image) {
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            const existingItem = cartItems.find(item => item.id === productId);
+
+            if (existingItem) {
+                alert(`Produk ${title}silahkan login terlebih dahulu!`);
+            } else {
+                cartItems.push({ id: productId, title, price, image });
+                localStorage.setItem('cartItems', JSON.stringify(cartItems));
+                alert(` ${title} Silahkan Login Terlebih Dahulu!`);
+            }
+        }
+
+        async function fetchProducts() {
+            const apiUrl = 'https://fakestoreapi.com/products';
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }                const products = await response.json();
+                renderProducts(products);
+            } catch (error) {
+                console.error('Ada masalah dengan pengambilan data:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchProducts);
+    </script>
+</head>
+<body class="bg-blue-50">
+    <nav class="flex items-center p-4 bg-blue-700 text-white">
+        <img src="/asset/logo.png" alt="Fashionista" class="h-12 mr-4">
+        <div class="flex-1 mx-80">
+            <input type="text" placeholder="Cari produk..." class="w-64 p-2 rounded border border-gray-300">
+        </div>
+        <div class="flex space-x-4">
+            <a href="login.html" class="text-white">Login</a>
+            <a href="register.html" class="text-white">Register</a>
+            <a href="#" class="text-white" onclick="showLoginNotification()">🛒 Keranjang</a>
+        </div>
+    </nav>
+    <header class="bg-blue-400 text-white flex items-center justify-between p-6">
+        <div class="flex-1">
+            <h1 class="text-3xl font-bold">Fashionista</h1>
+            <p>Temukan inspirasi gaya terbaru, tips eksklusif,</p>
+            <p>dan koleksi pilihan terbaik hanya di Fashionista,</p>
+            <p>tunggu apa lagi ayo belanja sekarang</p>
+            <br>
+            <div class="flex space-x-4">
+                <a href="register.html" class="text-white">Get Started</a>
+            </div>
+        </div>
+        <img src="/asset/orang.png" alt="Gambar Model" class="h-72 ml-4">
+    </header>
+    <div class="flex flex-wrap justify-center p-4" id="productList">
+    </div>
+    <footer class="text-center p-4 bg-blue-700 text-white">
+        <p>&copy; 2025 Fashionista. Semua hak dilindungi.</p>
+    </footer>
+</body>
+</html>

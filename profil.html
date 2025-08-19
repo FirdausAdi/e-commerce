@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil Pengguna</title>
+    <link href="output.css" rel="stylesheet">
+    <style>
+        .notification {
+            display: none;
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <nav class="flex items-center p-4 bg-blue-700 text-white">
+        <a href="index.html" class="text-white">🏠 Beranda</a>
+        <div class="flex-1 mx-80">
+            <input type="text" placeholder="Cari produk..." class="w-64 p-2 rounded border border-gray-300">
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href="cart.html" class="text-white">🛒 Keranjang</a>
+            <img src="/asset/ahmad.jpg" alt="Profile" class="h-10 w-10 rounded-full object-cover">
+        </div>
+    </nav>
+
+    <div class="p-4 max-w-2xl mx-auto mt-16 bg-white shadow-lg rounded-lg">
+        <h1 class="text-2xl font-bold mb-4">Profil Pengguna</h1>
+        <div class="flex items-center mb-6">
+            <img src="/asset/profile-placeholder.png" alt="Gambar Profil" class="h-24 w-24 rounded-full border-2 border-blue-500 mr-4">
+            <div>
+                <h2 class="text-xl font-semibold">Nama Pengguna</h2>
+                <p class="text-gray-600">firdausadinugroho97@gmail.com</p>
+            </div>
+        </div>
+
+        <h2 class="text-lg font-bold mb-2">Informasi Pribadi</h2>
+        <div class="mb-4">
+            <label class="block text-gray-700">Nama Lengkap:</label>
+            <input type="text" class="w-full p-2 border border-gray-300 rounded" placeholder="Masukkan nama lengkap">
+        </div>
+        <div class="mb-4">
+            <label class="block text-gray-700">Nomor Telepon:</label>
+            <input type="text" class="w-full p-2 border border-gray-300 rounded" placeholder="Masukkan nomor telepon">
+        </div>
+        <div class="mb-4">
+            <label class="block text-gray-700">Alamat:</label>
+            <textarea class="w-full p-2 border border-gray-300 rounded" placeholder="Masukkan alamat"></textarea>
+        </div>
+
+        <h2 class="text-lg font-bold mb-2">Pengaturan Akun</h2>
+        <div class="mb-4">
+            <label class="block text-gray-700">Ubah Kata Sandi:</label>
+            <input type="password" class="w-full p-2 border border-gray-300 rounded" placeholder="Masukkan kata sandi baru">
+        </div>
+        <div class="mb-4">
+            <label class="block text-gray-700">Konfirmasi Kata Sandi:</label>
+            <input type="password" class="w-full p-2 border border-gray-300 rounded" placeholder="Konfirmasi kata sandi baru">
+        </div>
+
+        <button onclick="showNotification()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">
+            Simpan Perubahan
+        </button>
+
+        <div class="notification" id="notification">Data berhasil disimpan!</div>
+    </div>
+
+    <script>
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000); // Notifikasi akan hilang setelah 3 detik
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Interactive Shopping Cart</title>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="p-4 max-w-xl mx-auto mt-16">
+        <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-4 py-3 bg-gray-200">
+                <h1 class="text-lg font-bold">Shopping Cart</h1>
+                <span class="text-gray-600" id="itemCount">(0 items)</span>
+            </div>
+
+            <!-- Cart Items -->
+            <div class="p-4" id="cartItems">
+                <!-- Items will be populated by JavaScript -->
+            </div>  
+
+            <!-- Empty Cart Message -->
+            <div class="p-8 text-center hidden" id="emptyCart">
+                <div class="text-gray-400 mb-4">
+                    <svg class="mx-auto h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-2.5 5M7 13l2.5 5m6-5v6a2 2 0 11-4 0v-6m4 0V9a2 2 0 10-4 0v4.01"></path>
+                    </svg>
+                </div>
+                <p class="text-gray-500 text-lg">Your cart is empty</p>
+                <button onclick="addSampleItems()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">
+                    Add Sample Items
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="px-4 py-3 bg-gray-200" id="cartFooter">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-gray-600">Subtotal:</span>
+                    <span class="font-semibold" id="subtotal">Rp 0.00</span>
+                </div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-gray-600">Tax (10%):</span>
+                    <span class="font-semibold" id="tax">Rp 0.00</span>
+                </div>
+                <div class="flex justify-between items-center mb-4 pt-2 border-t border-gray-300">
+                    <span class="font-bold text-lg">Total:</span>
+                    <span class="font-bold text-lg text-green-600" id="total">Rp 0.00</span>
+                </div>
+                <button onclick="checkout()" class="block w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-200 disabled:bg-gray-400 disabled:cursor-not-allowed" id="checkoutBtn" disabled>
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        <div class="mt-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded hidden" id="successMessage">
+            <div class="flex items-center">
+                <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                </svg>
+                <span>Order placed successfully! Thank you for your purchase.</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cartItems = JSON.parse(localStorage.getItem('cartItems')) || []; // Load cart items from localStorage
+
+        // Fetch products from API
+        async function fetchProducts() {
+            const apiUrl = 'https://fakestoreapi.com/products';
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                const products = await response.json();
+                renderProducts(products);
+            } catch (error) {
+                console.error('Ada masalah dengan pengambilan data:', error);
+            }
+        }
+
+        // Render products from API
+        function renderProducts(products) {
+            const cartContainer = document.getElementById('cartItems');
+            cartContainer.innerHTML = cartItems.map(item => `
+                <div class="flex items-center mb-4 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200">
+                    <img class="h-16 w-16 object-cover rounded-lg mr-4 shadow-sm" 
+                         src="${item.image}" 
+                         alt="${item.title}"
+                         onerror="this.src='https://via.placeholder.com/64x64?text=No+Image'">
+                    <div class="flex-1">
+                        <h2 class="text-lg font-semibold text-gray-800">${item.title}</h2>
+                        <span class="text-green-600 font-bold">Rp ${item.price.toFixed(2)}</span>
+                    </div>
+                    <button onclick="removeItem(${item.id})" 
+                            class="text-gray-400 hover:text-red-500 p-2 rounded-full hover:bg-red-50 transition-colors duration-200"
+                            title="Remove item">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+
+            updateItemCount();
+            calculateTotals();
+        }
+
+        // Add product to cart
+        function addToCart(id, name, price, image) {
+            const existingItem = cartItems.find(item => item.id === id);
+            if (existingItem) {
+                alert(`Produk ${name} sudah ada di keranjang!`);
+            } else {
+                cartItems.push({ id, name, price, image });
+                localStorage.setItem('cartItems', JSON.stringify(cartItems));
+                renderCart();
+                alert(`Produk ${name} telah ditambahkan ke keranjang!`);
+            }
+        }
+
+        // Render cart items
+        function renderCart() {
+            const cartContainer = document.getElementById('cartItems');
+            const emptyCart = document.getElementById('emptyCart');
+            const cartFooter = document.getElementById('cartFooter');
+
+            if (cartItems.length === 0) {
+                cartContainer.innerHTML = '';
+                emptyCart.classList.remove('hidden');
+                cartFooter.classList.add('hidden');
+            } else {
+                emptyCart.classList.add('hidden');
+                cartFooter.classList.remove('hidden');
+                
+                cartContainer.innerHTML = cartItems.map(item => `
+                    <div class="flex items-center mb-4 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors duration-200">
+                        <img class="h-16 w-16 object-cover rounded-lg mr-4 shadow-sm" 
+                             src="${item.image}" 
+                             alt="${item.name}"
+                             onerror="this.src='https://via.placeholder.com/64x64?text=No+Image'">
+                        <div class="flex-1">
+                            <h2 class="text-lg font-semibold text-gray-800">${item.name}</h2>
+                            <span class="text-green-600 font-bold">Rp ${item.price.toFixed(2)}</span>
+                        </div>
+                        <button onclick="removeItem(${item.id})" 
+                                class="text-gray-400 hover:text-red-500 p-2 rounded-full hover:bg-red-50 transition-colors duration-200"
+                                title="Remove item">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            updateItemCount();
+            calculateTotals();
+        }
+
+        // Calculate totals
+        function calculateTotals() {
+            const subtotal = cartItems.reduce((sum, item) => sum + item.price, 0);
+            const tax = subtotal * 0.1;
+            const total = subtotal + tax;
+
+            document.getElementById('subtotal').textContent = `Rp ${subtotal.toFixed(2)}`;
+            document.getElementById('tax').textContent = `Rp ${tax.toFixed(2)}`;
+            document.getElementById('total').textContent = `Rp ${total.toFixed(2)}`;
+        }
+
+        // Update item count
+        function updateItemCount() {
+            const count = cartItems.length;
+            document.getElementById('itemCount').textContent = `(${count} item${count !== 1 ? 's' : ''})`;
+            
+
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            checkoutBtn.disabled = count === 0;
+        }
+
+        // hapus item
+        function removeItem(id) {
+            cartItems = cartItems.filter(item => item.id !== id);
+            localStorage.setItem('cartItems', JSON.stringify(cartItems)); // Update localStorage
+            renderCart();
+        }
+
+        // Checkout function
+        function checkout() {
+            if (cartItems.length === 0) return;
+
+            const total = cartItems.reduce((sum, item) => sum + item.price, 0);
+            alert(`Total belanja Anda: Rp ${total.toFixed(2)}`);
+            
+            // Simulasi  checkout 
+            cartItems = [];
+            localStorage.setItem('cartItems', JSON.stringify(cartItems)); // Clear localStorage
+            renderCart();
+            document.getElementById('successMessage').classList.remove('hidden'); // Show success message
+        }
+
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCart();e
+            fetchProducts();
+        });
+    </script>
+</body>
+</html>

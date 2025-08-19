@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fashionista</title>
+  <link href="output.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100">
+  <div class="max-w-6xl mx-auto p-6 bg-white shadow-lg rounded-lg mt-10">
+    <div class="flex flex-col md:flex-row">
+
+      <div class="md:w-1/2 flex justify-center">
+        <img src="/asset/ChatGPT Image 5 Mei 2025, 13.08.23.png" alt="Baju putih polos" class="w-full rounded-lg">
+      </div>
+      <div class="md:w-1/2 md:pl-8 mt-6 md:mt-0">
+        <h1 class="text-2xl font-bold">BAJU PUTIH POLOS | PUTIH POLOS | BAJU PUTIH POLOS</h1>
+        <p class="text-gray-600 mt-1">LENGAN PENDEK/PANJANG Merk fashionista 100% ORIGINAL</p>
+
+        <div class="flex items-center mt-3 space-x-4">
+          <div class="text-yellow-500 text-lg">★ 4.9</div>
+          <div class="text-gray-500">(66 Penilaian)</div>
+          <div class="text-gray-500">229 Terjual</div>
+        </div>
+
+        <div class="text-red-500 text-3xl font-semibold mt-4">
+          Rp39.000 - Rp79.000
+        </div>
+        <div class="mt-6">
+          <h3 class="font-medium mb-2">Jenis Lengan</h3>
+          <div class="flex space-x-2">
+            <button class="border px-4 py-2 rounded bg-gray-100" onclick="selectSleeve('pendek')">LENGAN PENDEK</button>
+            <button class="border px-4 py-2 rounded" onclick="selectSleeve('panjang')">LENGAN PANJANG</button>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <h3 class="font-medium mb-2">Ukuran</h3>
+          <div class="grid grid-cols-4 gap-2">
+            <button class="border px-3 py-2 rounded" onclick="selectSize('XS')">XS</button>
+            <button class="border px-3 py-2 rounded" onclick="selectSize('S')">S</button>
+            <button class="border px-3 py-2 rounded" onclick="selectSize('M')">M</button>
+            <button class="border px-3 py-2 rounded" onclick="selectSize('L')">L</button>
+            <button class="border px-3 py-2 rounded" onclick="selectSize('XL')">XL</button>
+          </div>
+        </div>
+
+        <div class="mt-6 flex space-x-4">
+          <button onclick="addToCart()" class="bg-white border border-blue-500 text-blue-500 px-6 py-2 rounded hover:bg-orange-600">Masukkan Keranjang</button>
+          <button onclick="checkout()" class="bg-orange-500 text-white px-6 py-2 rounded hover:bg-blue-600">Beli Sekarang</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="notification" id="notification" style="display: none;">Checkout berhasil!</div>
+
+  <script>
+    let selectedSleeve = '';
+    let selectedSize = '';
+
+    function showNotification() {
+      const notification = document.getElementById('notification');
+      notification.style.display = 'block';
+      setTimeout(() => {
+        notification.style.display = 'none';
+      }, 3000);
+    }
+
+    function selectSleeve(type) {
+      selectedSleeve = type;
+      const buttons = document.querySelectorAll('button[onclick^="selectSleeve"]');
+      buttons.forEach(button => {
+        button.classList.remove('active');
+      });
+      event.target.classList.add('active');
+    }
+
+    function selectSize(size) {
+      selectedSize = size;
+      const buttons = document.querySelectorAll('button[onclick^="selectSize"]');
+      buttons.forEach(button => {
+        button.classList.remove('active');
+      });
+      event.target.classList.add('active');
+    }
+
+    function addToCart() {
+      if (selectedSleeve && selectedSize) {
+        showNotification();
+      } else {
+        alert('Silakan pilih jenis lengan dan ukuran terlebih dahulu.');
+      }
+    }
+
+    function checkout() {
+      if (selectedSleeve && selectedSize) {
+        alert('Silakan login terlebih dahulu untuk melanjutkan ke checkout.');
+        window.location.href = "login.html";
+      } else {
+        alert('Silakan pilih jenis lengan dan ukuran terlebih dahulu.');
+      }
+    }
+  </script>
+</body>
+</html>

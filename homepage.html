@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashionista</title>
+    <link href="output.css" rel="stylesheet">
+</head>
+<body class="bg-blue-50">
+    <nav class="flex items-center p-4 bg-blue-700 text-white">
+        <img id="gmbr-1" alt="Fashionista" class="h-12 mr-4">
+        <div class="flex-1 mx-80">
+            <input type="text" placeholder="Cari produk..." class="w-64 p-2 rounded border border-gray-300">
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href="cart.html" class="text-white">🛒 Keranjang</a>
+            <a href="profil.html">
+                <img src="/asset/ahmad.jpg" alt="Profile" class="h-10 w-10 rounded-full object-cover cursor-pointer">
+            </a>
+        </div>
+    </nav>
+    <header class="bg-blue-400 text-white flex items-center justify-between p-6">
+        <div class="flex-1">
+            <h1 class="text-3xl font-bold">Fashionista</h1>
+            <p>Temukan inspirasi gaya terbaru, tips eksklusif,</p>
+            <p>dan koleksi pilihan terbaik hanya di Fashionista.</p>
+        </div>
+        <img src="/asset/orang.png" alt="Gambar" class="h-72 ml-4">
+    </header>
+    <div class="flex flex-wrap justify-center p-4" id="productList">
+        <!-- Produk akan dimuat di sini -->
+    </div>
+    <footer class="text-center p-4 bg-blue-700 text-white">
+        <p>&copy; 2025 Fashionista. Semua hak dilindungi.</p>
+    </footer>
+
+    <script>
+        const apiUrl = 'https://fakestoreapi.com/products';
+
+        // Fungsi untuk mengambil data produk dari API
+        async function fetchProducts() {
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                const products = await response.json();
+                renderProducts(products);
+            } catch (error) {
+                console.error('Ada masalah dengan pengambilan data:', error);
+            }
+        }
+
+
+        function renderProducts(products) {
+            const productList = document.getElementById('productList');
+            productList.innerHTML = products.map(product => `
+                <div class="bg-white border border-gray-300 rounded-lg m-2 p-4 shadow-lg w-48 text-center">
+                    <img src="${product.image}" alt="${product.title}" class="w-full rounded-lg">
+                    <h3 class="font-semibold">${product.title}</h3>
+                    <p>Harga: Rp ${product.price.toFixed(2)}</p>
+                    <p class="text-gray-500">${product.description}</p>
+                    <div class="flex items-center justify-center mt-2">
+                        <span class="text-yellow-500">★ ★ ★ ★ ☆</span>
+                        <span class="text-gray-500 ml-1">(${product.rating.count} ulasan)</span>
+                    </div>
+                    <a href="produk.html?id=${product.id}" class="mt-2 bg-blue-500 text-white p-2 rounded hover:bg-blue-600">Detail Produk</a>
+                    <button onclick="addToCart(${product.id}, '${product.title}', ${product.price}, '${product.image}')" class="mt-2 bg-blue-500 text-white p-2 rounded hover:bg-blue-600">Tambahkan ke Keranjang</button>
+                </div>
+            `).join('');
+        }
+
+        // buat nambahin produk ke keranjang
+        function addToCart(productId, title, price, image) {
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            const existingItem = cartItems.find(item => item.id === productId);
+
+            if (existingItem) {
+                alert(`Produk ${title} sudah ada di keranjang!`);
+            } else {
+                cartItems.push({ id: productId, title, price, image });
+                localStorage.setItem('cartItems', JSON.stringify(cartItems));
+                alert(`Produk ${title} telah ditambahkan ke keranjang!`);
+            }
+        }
+
+        // Panggil fungsi fetchProducts saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', fetchProducts);
+    </script>
+</body>
+</html>

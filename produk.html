@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Produk</title>
+    <link href="output.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100">
+    <nav class="flex items-center p-4 bg-blue-700 text-white">
+        <a href="index.html" class="text-white">🏠 Beranda</a>
+        <div class="flex-1 mx-80">
+            <input type="text" placeholder="Cari produk..." class="w-64 p-2 rounded border border-gray-300">
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href="cart.html" class="text-white">🛒 Keranjang</a>
+            <img src="/asset/ahmad.jpg" alt="Profile" class="h-10 w-10 rounded-full object-cover">
+        </div>
+    </nav>
+    <div class="p-4 max-w-xl mx-auto mt-16 bg-white shadow-lg rounded-lg">
+        <div id="productDetail">
+            <!-- Detail produk akan dimuat di sini -->
+        </div>
+    </div>
+
+    <script>
+        const apiUrl = 'https://fakestoreapi.com/products';
+
+        // Fungsi untuk mengambil data produk berdasarkan ID
+        async function fetchProductById(id) {
+            try {
+                const response = await fetch(`${apiUrl}/${id}`);
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                const product = await response.json();
+                renderProductDetail(product);
+            } catch (error) {
+                console.error('Ada masalah dengan pengambilan data:', error);
+            }
+        }
+
+        // Fungsi untuk menampilkan detail produk
+        function renderProductDetail(product) {
+            const productDetail = document.getElementById('productDetail');
+            productDetail.innerHTML = `
+                <img src="${product.image}" alt="${product.title}" class="w-full rounded-lg mb-4">
+                <h2 class="text-2xl font-bold">${product.title}</h2>
+                <p class="text-gray-500 mb-2">${product.description}</p>
+                <p class="text-green-600 font-bold">Harga: Rp ${product.price.toFixed(2)}</p>
+                <div class="flex items-center mt-3 space-x-4">
+                    <div class="text-yellow-500 text-lg">★ ${product.rating.rate}</div>
+                    <div class="text-gray-500">(${product.rating.count} Penilaian)</div>
+                </div>
+                <select id="productSelect" class="mt-4 p-2 border border-gray-300 rounded">
+                    <option value="${product.id}">${product.title}</option>
+                </select>
+                <button onclick="addToCart(${product.id}, '${product.title}', ${product.price}, '${product.image}')" class="mt-4 bg-blue-500 text-white p-2 rounded hover:bg-blue-600">Tambahkan ke Keranjang</button>
+                <button onclick="checkout()" class="mt-4 bg-orange-500 text-white p-2 rounded hover:bg-blue-600">Beli Sekarang</button>
+            `;
+        }
+
+        // Fungsi untuk menambahkan produk ke keranjang
+        function addToCart(productId, title, price, image) {
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            const existingItem = cartItems.find(item => item.id === productId);
+
+            if (existingItem) {
+                alert(`Produk ${title} sudah ada di keranjang!`);
+            } else {
+                cartItems.push({ id: productId, title, price, image });
+                localStorage.setItem('cartItems', JSON.stringify(cartItems));
+                alert(`Produk ${title} telah ditambahkan ke keranjang!`);
+            }
+        }
+
+        // Fungsi untuk checkout langsung
+        function checkout() {
+            const productSelect = document.getElementById('productSelect');
+            const selectedProductId = productSelect.value;
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            const selectedItem = cartItems.find(item => item.id === parseInt(selectedProductId));
+
+            if (selectedItem) {
+                const total = selectedItem.price;
+                alert(`Total belanja Anda: Rp ${total.toFixed(2)}. Terima kasih atas pembelian Anda!`);
+                localStorage.removeItem('cartItems'); // Clear cart after checkout
+            } else {
+                alert('Produk tidak ditemukan di keranjang!');
+            }
+        }
+
+        // Ambil ID produk dari URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+
+        // Panggil fungsi fetchProductById saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            if (productId) {
+                fetchProductById(productId);
+            }
+        });
+    </script>
+</body>
+</html>
